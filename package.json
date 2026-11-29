@@ -1,0 +1,22 @@
+{
+  "name": "justimobile-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JustiMobile — SaaS Multi-Tenant POS & CRM Monorepo",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:backend": "npm --prefix apps/backend run start:dev",
+    "dev:mobile": "npm --prefix apps/mobile run dev",
+    "build": "npm --prefix apps/mobile run build && npm --prefix apps/backend run build",
+    "build:mobile": "npm --prefix apps/mobile run build",
+    "build:backend": "npm --prefix apps/backend run build",
+    "build:all": "npm --prefix apps/mobile install && npm run build:mobile && npm --prefix apps/backend install --include=dev && npm run build:backend",
+    "start": "npm --prefix apps/backend run start:prod",
+    "test": "npm --prefix apps/backend run test:ci && npm --prefix apps/mobile test",
+    "test:backend": "npm --prefix apps/backend run test:ci",
+    "test:mobile": "npm --prefix apps/mobile test",
+    "typecheck": "npm --prefix apps/backend run typecheck && npm --prefix apps/mobile run typecheck"
+  }
+}

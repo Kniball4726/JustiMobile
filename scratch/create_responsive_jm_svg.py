@@ -1,0 +1,195 @@
+# Script to test and render both light mode and dark mode versions of the responsive JM monogram
+import os
+import math
+from PIL import Image, ImageDraw, ImageFilter
+
+def create_master_jm_svg():
+    # Lienzo 512x512
+    # El monograma ocupa un área centrada de aprox 380x320 px
+    # Centro (256, 256)
+    
+    svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%" fill="none">
+  <defs>
+    <!-- Filtros de sombra y resplandor -->
+    <filter id="jmDropShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.35" />
+    </filter>
+    <filter id="cyanGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#00E5FF" flood-opacity="0.75" />
+    </filter>
+    <filter id="blueGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#3B82F6" flood-opacity="0.75" />
+    </filter>
+    <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#F59E0B" flood-opacity="0.8" />
+    </filter>
+
+    <!-- Gradientes MODO CLARO (Alto contraste, colores ricos y metálicos) -->
+    <linearGradient id="lightFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E3A5F" />
+      <stop offset="50%" stop-color="#0F2440" />
+      <stop offset="100%" stop-color="#081424" />
+    </linearGradient>
+    <linearGradient id="lightJNeon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284C7" />
+      <stop offset="50%" stop-color="#00C4D4" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <linearGradient id="lightMNeon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="50%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#1E3A8A" />
+    </linearGradient>
+    <linearGradient id="lightChevron" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F59E0B" />
+      <stop offset="50%" stop-color="#D97706" />
+      <stop offset="100%" stop-color="#B45309" />
+    </linearGradient>
+
+    <!-- Gradientes MODO OSCURO (Neón luminoso, titanio y resplandor cibernético) -->
+    <linearGradient id="darkFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="40%" stop-color="#1E293B" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+    <linearGradient id="darkJNeon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7DD3FC" />
+      <stop offset="40%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#00F0FF" />
+    </linearGradient>
+    <linearGradient id="darkMNeon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#93C5FD" />
+      <stop offset="40%" stop-color="#60A5FA" />
+      <stop offset="100%" stop-color="#3B82F6" />
+    </linearGradient>
+    <linearGradient id="darkChevron" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A" />
+      <stop offset="50%" stop-color="#FBBF24" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+
+    <!-- Reglas dinámicas CSS para Light / Dark Mode -->
+    <style>
+      /* Por defecto: Modo Claro */
+      .monogram-body { fill: url(#lightFrame); stroke: #38BDF8; stroke-width: 1.5; stroke-opacity: 0.35; }
+      .monogram-neon-j { stroke: url(#lightJNeon); filter: url(#cyanGlow); }
+      .monogram-neon-m { stroke: url(#lightMNeon); filter: url(#blueGlow); }
+      .monogram-chevron { fill: url(#lightChevron); stroke: #FDE68A; stroke-width: 1.5; stroke-opacity: 0.6; filter: url(#goldGlow); }
+      .monogram-highlight { stroke: #FFFFFF; stroke-opacity: 0.25; stroke-width: 2.5; stroke-linecap: round; }
+
+      /* Activado por Media Query del Sistema Operativo en Modo Oscuro */
+      @media (prefers-color-scheme: dark) {
+        .monogram-body { fill: url(#darkFrame); stroke: #38BDF8; stroke-width: 2; stroke-opacity: 0.65; }
+        .monogram-neon-j { stroke: url(#darkJNeon); filter: url(#cyanGlow); }
+        .monogram-neon-m { stroke: url(#darkMNeon); filter: url(#blueGlow); }
+        .monogram-chevron { fill: url(#darkChevron); stroke: #FEF3C7; stroke-width: 2; stroke-opacity: 0.85; filter: url(#goldGlow); }
+        .monogram-highlight { stroke: #FFFFFF; stroke-opacity: 0.55; stroke-width: 3; }
+      }
+
+      /* Activado explícitamente por clase .dark en el HTML (Tailwind / React) */
+      :root.dark .monogram-body, html.dark .monogram-body { fill: url(#darkFrame); stroke: #38BDF8; stroke-width: 2; stroke-opacity: 0.65; }
+      :root.dark .monogram-neon-j, html.dark .monogram-neon-j { stroke: url(#darkJNeon); filter: url(#cyanGlow); }
+      :root.dark .monogram-neon-m, html.dark .monogram-neon-m { stroke: url(#darkMNeon); filter: url(#blueGlow); }
+      :root.dark .monogram-chevron, html.dark .monogram-chevron { fill: url(#darkGold); stroke: #FEF3C7; stroke-width: 2; stroke-opacity: 0.85; filter: url(#goldGlow); }
+      :root.dark .monogram-highlight, html.dark .monogram-highlight { stroke: #FFFFFF; stroke-opacity: 0.55; stroke-width: 3; }
+    </style>
+  </defs>
+
+  <!-- Grupo del Monograma JM -->
+  <g filter="url(#jmDropShadow)">
+    <!-- 1. Silueta / Cuerpo 3D Unificado del Monograma JM -->
+    <!-- Letra J (Pilar izquierdo y gancho curvo inferior) -->
+    <path class="monogram-body"
+          d="M 184 140 
+             L 240 140 
+             C 244 140, 248 144, 248 150 
+             L 248 316 
+             C 248 358, 218 388, 174 388 
+             C 130 388, 102 358, 102 324 
+             C 102 312, 112 302, 124 302 
+             C 136 302, 146 312, 146 324 
+             C 146 338, 156 350, 174 350 
+             C 192 350, 206 336, 206 316 
+             L 206 178 
+             L 184 178 
+             C 176 178, 170 172, 170 164 
+             L 170 148 
+             C 170 144, 174 140, 184 140 Z" />
+
+    <!-- Letra M (Diagonal central, pico derecho y pilar exterior derecho) -->
+    <path class="monogram-body"
+          d="M 248 164 
+             L 282 284 
+             C 286 298, 298 298, 302 284 
+             L 336 164 
+             L 348 164 
+             L 348 368 
+             C 348 380, 358 390, 370 390 
+             C 382 390, 392 380, 392 368 
+             L 392 164 
+             C 392 148, 380 136, 364 136 
+             L 332 136 
+             C 324 136, 318 142, 314 152 
+             L 292 232 
+             L 270 152 
+             C 266 142, 260 136, 252 136 
+             L 240 136 
+             C 228 136, 218 146, 218 158 
+             L 218 200 
+             L 248 200 
+             Z" />
+
+    <!-- Pata derecha de la M para dar volumen 3D simétrico -->
+    <path class="monogram-body"
+          d="M 348 140
+             L 396 140
+             C 408 140, 418 150, 418 162
+             L 418 368
+             C 418 382, 408 392, 394 392
+             C 380 392, 370 382, 370 368
+             L 370 200
+             L 348 200
+             Z" />
+
+    <!-- 2. Chevron Superior Central Dorado (Justi Growth & Mobility) -->
+    <polygon class="monogram-chevron"
+             points="292,106 328,146 312,146 292,124 272,146 256,146" />
+
+    <!-- 3. Tubo de Neón Cian (Identidad de la letra J) -->
+    <path class="monogram-neon-j"
+          d="M 226 154 
+             L 226 316 
+             C 226 344, 204 366, 174 366 
+             C 148 366, 126 346, 126 324 
+             C 126 318, 130 314, 136 314 
+             C 142 314, 146 318, 146 324 
+             C 146 332, 154 340, 174 340 
+             C 188 340, 198 328, 198 316 
+             L 198 166"
+          stroke-width="7"
+          stroke-linecap="round"
+          stroke-linejoin="round" />
+
+    <!-- 4. Tubo de Neón Azul Cobalto (Identidad de la letra M) -->
+    <path class="monogram-neon-m"
+          d="M 252 176 
+             L 288 288 
+             C 290 294, 294 294, 296 288 
+             L 332 176 
+             L 332 368
+             M 370 176
+             L 370 368"
+          stroke-width="7"
+          stroke-linecap="round"
+          stroke-linejoin="round" />
+
+    <!-- 5. Reflejo Biselado Superior (Efecto Cristal Metálico) -->
+    <path class="monogram-highlight"
+          d="M 188 144 L 236 144 M 352 144 L 412 144" />
+  </g>
+</svg>'''
+    return svg
+
+with open('mobile/public/justi-logo.svg', 'w', encoding='utf-8') as f:
+    f.write(create_master_jm_svg())
+print("Guardado mobile/public/justi-logo.svg con soporte nativo Dark/Light Mode!")

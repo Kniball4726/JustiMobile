@@ -1,0 +1,45 @@
+# 1. Dependencias
+node_modules/
+backend/node_modules/
+mobile/node_modules/
+
+# 2. Compilados y cachés de TypeScript / NestJS / Vite
+dist/
+backend/dist/
+mobile/dist/
+*.tsbuildinfo
+
+# 3. Reportes de pruebas (Jest)
+coverage/
+backend/coverage/
+
+# 4. Variables de entorno y credenciales (permite subir solo .env.example)
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+mobile/.env
+mobile/.env.*
+!mobile/.env.example
+
+# 5. Logs y temporales de SO / IDE
+logs/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# 6. Certificados y claves privadas AFIP / ARCA (nunca subir a Git)
+certs/
+backend/certs/
+*.key
+*.pem
+*.crt
+*.csr
+*.pfx
+*.p12
