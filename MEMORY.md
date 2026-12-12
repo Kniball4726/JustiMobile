@@ -16,6 +16,8 @@ La evaluación se mantiene sobre el estado verificable del repositorio al 2026-1
 - Feature 006: contexto tenant, protección de recursos MASTER, índices tenant-first y cifrado con contexto por empresa aplicado en primera fase.
 - Feature 007: sincronización obligatoria entre AGENTS.md y MEMORY.md al cerrar cambios técnicos relevantes.
 - Feature 008: controles nativos revisados para foco visible, estado disabled, área táctil y nombres ARIA; no se instaló Syncfusion.
+- Feature 009: checkout CI inicializa los submódulos backend/mobile mediante `.gitmodules`.
+- Feature 010: backend migrado a NestJS 11, Fastify 5, Mongoose 9 y Zod 4; audit de producción pasa el gate high.
 - Las features detalladas permanecen en `specs/features/<id>-<slug>/`; MEMORY.md es el resumen vigente y no reemplaza execution.md.
 - La regla operativa completa permanece en [AGENTS.md](./AGENTS.md).
 
@@ -40,9 +42,9 @@ JustiMobile/
 
 ### Backend
 
-- NestJS 10 + Fastify + TypeScript estricto.
-- Mongoose con MongoDB Atlas.
-- Zod para validación HTTP y `$jsonSchema` MongoDB para defensa DB-First.
+- NestJS 11 + Fastify 5 + TypeScript estricto.
+- Mongoose 9 con MongoDB Atlas.
+- Zod 4 para validación HTTP y `$jsonSchema` MongoDB para defensa DB-First.
 - JWT access/refresh, roles, API keys, rate limiting y auditoría.
 - Arquitectura modular por dominio:
   - `auth`, `users`, `companies`, `master`;

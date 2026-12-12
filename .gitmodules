@@ -1,0 +1,6 @@
+[submodule "apps/backend"]
+	path = apps/backend
+	url = https://github.com/Kniball4726/backend.git
+[submodule "apps/mobile"]
+	path = apps/mobile
+	url = https://github.com/Kniball4726/mobile.git

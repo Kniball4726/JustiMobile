@@ -1,7 +1,7 @@
 # JustiMobile — SaaS Multi-Tenant POS & CRM (DB-First & Mobile-First)
 
 Plataforma integral **White-Label SaaS Multi-Tenant** de **Punto de Venta (POS)** con **CRM de Fidelización, Tesorería Multicanal y Facturación Electrónica Fiscal AFIP / ARCA**, construida con arquitectura modular desacoplada de alto rendimiento:
-- **Backend API**: **NestJS v10 + Fastify + Mongoose + Zod + MongoDB Atlas** (DB-First `$jsonSchema`, ACID Transactions, Aislamiento Multi-Tenant por `companyId`).
+- **Backend API**: **NestJS v11 + Fastify 5 + Mongoose 9 + Zod 4 + MongoDB Atlas** (DB-First `$jsonSchema`, ACID Transactions, Aislamiento Multi-Tenant por `companyId`).
 - **Cliente Mobile/Desktop**: **React 18 + Vite 8 + TailwindCSS + PWA** (Mobile-first responsive `< md` y desktop `>= md`, Personalización dinámica de Marca y Branding).
 
 ---

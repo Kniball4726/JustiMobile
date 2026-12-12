@@ -19,7 +19,7 @@ Si el cambio no afecta esos aspectos, puede omitir MEMORY.md, pero el execution.
 
 ## Alcance del repositorio
 
-- `apps/backend`: API NestJS 10, Fastify, Mongoose/MongoDB, Zod y autenticación JWT.
+- `apps/backend`: API NestJS 11, Fastify 5, Mongoose 9/MongoDB, Zod 4 y autenticación JWT.
 - `apps/mobile`: PWA React 18 + TypeScript + Vite + Tailwind.
 - `apps/agent`: servicio Python experimental basado en Google Antigravity. No forma parte todavía del build, CI ni scripts raíz.
 - `docs`: manuales operativos y análisis funcional.
