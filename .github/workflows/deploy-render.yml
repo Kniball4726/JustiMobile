@@ -1,0 +1,40 @@
+name: Deploy to Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Escribe DEPLOY para confirmar el despliegue a produccion"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: justimobile-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Production deploy
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    steps:
+      - name: Validate confirmation
+        run: |
+          if [ "${{ inputs.confirm }}" != "DEPLOY" ]; then
+            echo "::error::Debes escribir DEPLOY para confirmar."
+            exit 1
+          fi
+
+      - name: Request Render deployment
+        env:
+          RENDER_DEPLOY_HOOK_PRODUCTION: ${{ secrets.RENDER_DEPLOY_HOOK_PRODUCTION }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_PRODUCTION" ]; then
+            echo "::error::Falta el secret RENDER_DEPLOY_HOOK_PRODUCTION."
+            exit 1
+          fi
+          curl --fail --silent --show-error --request POST "$RENDER_DEPLOY_HOOK_PRODUCTION"

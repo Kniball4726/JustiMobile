@@ -12,7 +12,7 @@ services:
       - key: DB_AUTO_PROVISION
         value: "true"
       - key: DB_AUTO_SEED
-        value: "true"
+        value: "false"
       - key: MONGODB_URI
         sync: false
       - key: JWT_ACCESS_SECRET

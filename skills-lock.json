@@ -1,0 +1,61 @@
+{
+  "skills": {
+    "ci-cd-and-automation": {
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "computedHash": "307f1eeee27c29693dd6b229b1706f6a867eef5a7f381d4d6f06736a4c230576",
+      "skillPath": "skills/ci-cd-and-automation/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
+    "multitenant": {
+      "commit": "3faf6f4cb6461ec42cc104b594fc43d18dc6b06d",
+      "computedHash": "3a6053738b034541f884bfaa4f7931e1cff4ee41ad3d9c1045e2e06f9556bb47",
+      "skillPath": ".claude/skills/multitenant/SKILL.md",
+      "source": "TheBeardedBearSAS/bear-craft",
+      "sourceType": "github"
+    },
+    "sdd-auditoria-harness": {
+      "commit": "483795e1a25c26188f223d84b05f8e587b135640",
+      "computedHash": "8f600a22d2f92ae332687f3d536b09ed68b7500ed42c6fdd5a61512c5929edd9",
+      "skillPath": "skills/sdd-auditoria-harness/SKILL.md",
+      "source": "robertodiasduarte/sdd-starter",
+      "sourceType": "github"
+    },
+    "syncfusion-react-buttons": {
+      "commit": "7ebe4ffbea47091607dc2b1524b0cdd88b7eb5f6",
+      "computedHash": "f303ce5166059458f9c2f5469611fd76af20d032891a7e120809672dc8dcd8d1",
+      "skillPath": "skills/syncfusion-react-buttons/SKILL.md",
+      "source": "syncfusion/react-ui-components-skills",
+      "sourceType": "github"
+    },
+    "syncfusion-react-cards": {
+      "commit": "7ebe4ffbea47091607dc2b1524b0cdd88b7eb5f6",
+      "computedHash": "22c594ae8495a0d2be4664e4bd23e1df8d6fe978cbf9b7e8f1863c2ef121bbef",
+      "skillPath": "skills/syncfusion-react-cards/SKILL.md",
+      "source": "syncfusion/react-ui-components-skills",
+      "sourceType": "github"
+    },
+    "ui-design": {
+      "commit": "bb66c42c14385784d196b8b5c833946f082957f0",
+      "computedHash": "47a23ab296c9205db01e23a9e4a476a500425bf49da54878b5f8f2852a44f8a9",
+      "skillPath": "skills/ui-design/SKILL.md",
+      "source": "uxpilot-ai/frontend-design-skill",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "webapp-testing": {
+      "commit": "661f6a79af554bc8dde726805b757a35b3a6224a",
+      "computedHash": "d0be1651548b9c23c32fe90e96aff8f390d150fc5eb908b5bcfcb128961cb3c8",
+      "skillPath": "skills/webapp-testing/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

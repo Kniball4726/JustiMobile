@@ -2,7 +2,7 @@
 
 Plataforma integral **White-Label SaaS Multi-Tenant** de **Punto de Venta (POS)** con **CRM de Fidelización, Tesorería Multicanal y Facturación Electrónica Fiscal AFIP / ARCA**, construida con arquitectura modular desacoplada de alto rendimiento:
 - **Backend API**: **NestJS v10 + Fastify + Mongoose + Zod + MongoDB Atlas** (DB-First `$jsonSchema`, ACID Transactions, Aislamiento Multi-Tenant por `companyId`).
-- **Cliente Mobile/Desktop**: **React 18 + Vite 5 + TailwindCSS + PWA** (Mobile-first responsive `< md` y desktop `>= md`, Personalización dinámica de Marca y Branding).
+- **Cliente Mobile/Desktop**: **React 18 + Vite 8 + TailwindCSS + PWA** (Mobile-first responsive `< md` y desktop `>= md`, Personalización dinámica de Marca y Branding).
 
 ---
 
@@ -21,6 +21,7 @@ El proyecto implementa el patrón de diseño **Fachada (Facade)**, el **Principi
   - `services/settings.service.ts`: Parámetros globales y Kill-Switch de invalidación masiva de sesiones activas.
   - `services/api-keys.service.ts`: Claves API externas con almacenamiento criptográfico Zero-Knowledge (hash SHA-256) y scopes de acceso.
   - `services/audit.service.ts`: Bitácora inmutable de auditoría forense (`audit_logs`).
+  - `services/webhook-delivery.service.ts`: Firma HMAC-SHA256, envío HTTP y reintentos; separado de la administración de webhooks.
 - **Facturación Electrónica AFIP / ARCA (`afip/`)**:
   - `afip.constants.ts`: Endpoints oficiales de Homologación y Producción (WSAA y WSFEv1), códigos de comprobantes (Factura A, B, C) y documentos.
   - `domain/afip-cuit.validator.ts`: Validador de dominio con algoritmo Módulo 11 oficial para CUIT argentino.
@@ -44,6 +45,7 @@ El proyecto implementa el patrón de diseño **Fachada (Facade)**, el **Principi
   - Sincronización delta (`GET /api/v1/catalog/sync`), buscador de código de barras físico (EAN-13/GTIN-14) y fallback a SKU numérico corto.
 - **CRM (`crm/`)**:
   - Alta ultrarrápida de clientes (`fullName`, `email`, `discountPercentage`), asignación automática de fecha/hora y consumo atómico de 1 solo uso en POS.
+  - `services/crm-query.service.ts`: consultas de búsqueda POS y detalle de cliente aisladas de la orquestación de escrituras.
 - **Filtro Global de Excepciones (`common/filters/all-exceptions.filter.ts`)**:
   - Intercepción centralizada de errores Mongo (`E11000`, `$jsonSchema`), validaciones Zod, fallos HTTP y excepciones no controladas con payload estandarizado `{ success: false, error: { code, message, details, timestamp, path } }`.
 
@@ -56,6 +58,9 @@ Cada módulo se organiza en vistas orquestadoras ligeras (< 250 líneas) y subco
   - `components/SecurityTab.tsx`: Control de contingencia (Kill-Switch) y gestión de API Keys con scopes.
   - `components/AuditTab.tsx`: Registro inmutable de eventos de auditoría administrativa.
 - `pos/components/`: `PosCustomerHeader`, `PosCartTable`, `PosPaymentSection`, `PosReceiptAlert`.
+- `pos/hooks/usePosPaymentState.ts`: estado y acciones de pago único/combinado.
+- `pos/utils/pos-checkout-payload.ts`: construcción aislada de payloads de venta, pagos y recibos.
+- `master/hooks/useMasterWebhooks.ts`: estado y operaciones de webhooks separado de la configuración global y API keys.
 - `home/components/`: `HomeTile` (tarjeta con estado bloqueado "Requiere Caja") y `CajaControlCard` (abrir / cerrar caja del cajero).
 - Las pantallas se cargan bajo demanda con `React.lazy` + `Suspense` (code-splitting en `App.tsx`).
 - `treasury/components/`: `CajasListTab`, `AbrirCajaTab`, `OperacionCajaTab`, `NuevoGastoTab`, `ArqueoCierreModal`.
@@ -63,6 +68,16 @@ Cada módulo se organiza en vistas orquestadoras ligeras (< 250 líneas) y subco
 - `crm/components/`: `CustomerFilterBar`, `CustomerList`, `CustomerModal`, `CrmReportModal`.
 - `utils/error-handler.ts`: Parser uniforme de errores API (`parseApiError`) para Axios, red, sesión y contratos REST.
 - `context/BrandingContext.tsx`: Proveedor global de marca con caché local y reactividad ante cambios del servidor.
+
+### Isolation multitenant
+
+El backend mantiene aislamiento lógico por `companyId` con defensa de servicio y contexto por request:
+
+- El JWT/API key determina el tenant efectivo; `X-Company-Id` solo permite selección a usuarios MASTER después de validar la empresa.
+- Los filtros multi-tenant se aplican en consultas de negocio, auditoría, API keys y webhooks.
+- Las operaciones de actualización o eliminación de webhooks usan `_id + companyId`.
+- Los índices sensibles usan claves compuestas con `companyId` para usuarios y ventas.
+- Los secretos nuevos de integraciones y webhooks se cifran con contexto por empresa, con compatibilidad para secretos heredados.
 
 ---
 
@@ -124,6 +139,30 @@ El proyecto cuenta con pruebas unitarias automatizadas que garantizan la integri
 npm run test:backend
 # o desde la raíz: npm test
 ```
+
+---
+
+## 6. CI/CD y despliegue
+
+El workflow `.github/workflows/ci.yml` verifica backend y PWA en cada push y pull request hacia `main`, `master` y `develop`. Cada job ejecuta instalacion limpia, typecheck, tests, build y audit de dependencias de produccion.
+
+El workflow `.github/workflows/deploy-render.yml` es manual. Para habilitarlo:
+
+1. Crear el deploy hook del servicio API de Render.
+2. Guardarlo en GitHub como `RENDER_DEPLOY_HOOK_PRODUCTION`.
+3. Configurar el GitHub Environment `production`, preferentemente con aprobadores.
+4. Ejecutar manualmente «Deploy to Render» y escribir `DEPLOY` como confirmacion.
+
+El despliegue manual no reemplaza ni desactiva el Auto Deploy de Render. Si ya esta habilitado en el dashboard, confirme en Render si se desea mantenerlo, deshabilitarlo o reservarlo solo para staging.
+
+En producción no se ejecutan seeds al arrancar:
+
+```env
+DB_AUTO_PROVISION=true
+DB_AUTO_SEED=false
+```
+
+El comando `npm run db:seed` se reserva para provisión o recuperación controlada desde un entorno administrativo autorizado. No almacenar contraseñas reales en archivos versionados.
 
 ---
 
