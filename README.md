@@ -160,11 +160,34 @@ El despliegue manual no reemplaza ni desactiva el Auto Deploy de Render. Si ya e
 En producción no se ejecutan seeds al arrancar:
 
 ```env
-DB_AUTO_PROVISION=true
+DB_AUTO_PROVISION=false
 DB_AUTO_SEED=false
 ```
 
-El comando `npm run db:seed` se reserva para provisión o recuperación controlada desde un entorno administrativo autorizado. No almacenar contraseñas reales en archivos versionados.
+El arranque de producción rechaza `DB_AUTO_PROVISION=true`. Los cambios de schemas e índices se ejecutan mediante `db:provision` después de validar Sandbox; el comando de producción requiere `DATA_ENVIRONMENT=production` y `--confirm-production`. No almacenar contraseñas reales en archivos versionados.
+
+### Separar Sandbox y Producción en Render
+
+La aplicación no permite cambiar de base MongoDB desde el navegador. Para mantener los datos separados:
+
+1. El blueprint [`render.yaml`](./render.yaml) declara dos servicios Web independientes: `justimobile-pos-api-sandbox` y `justimobile-pos-api-production`. Revísalo antes de sincronizarlo con Render para evitar cambios inesperados a servicios existentes.
+2. Crear proyectos/clústeres Atlas separados para Sandbox y Producción. En el dashboard de cada servicio Render, guardar el `MONGODB_URI` correspondiente como secreto y confirmar `DATA_ENVIRONMENT` (`sandbox` o `production`). Nunca reutilizar la URI del otro entorno.
+3. Configurar cada frontend con su `VITE_API_URL` apuntando al backend del mismo entorno. `VITE_API_URL` es pública; nunca incluir credenciales MongoDB en variables `VITE_*`.
+4. Antes de operar, consultar `/api/v1/health` y comprobar que `dataEnvironment` coincide con el entorno esperado. La barra superior del usuario MASTER muestra esa etiqueta; si falta o falla la consulta, indica que el entorno no está configurado o verificado.
+
+`DATA_ENVIRONMENT` es una etiqueta declarada por el despliegue, no una inspección automática del nombre de la base. El indicador evita asumir un entorno, pero el operador debe asociar cuidadosamente cada servicio con su propio secreto `MONGODB_URI`. No cambiar el secreto de un servicio en vivo para alternar entornos.
+
+### Backups y recuperación de Atlas
+
+Objetivos aprobados para la operación:
+
+- Retención: 7 días.
+- RPO: como máximo 1 hora.
+- RTO: como máximo 4 horas.
+
+Antes de habilitar Producción, confirma que el tier y la configuración vigentes de Atlas admitan estos objetivos y su costo. Configura los backups en el proyecto/clúster de Producción y ejecuta una restauración de prueba a un clúster aislado, nunca sobre Producción. Registra fecha, origen del backup, duración, verificación de consistencia y resultado; no declares recuperación validada hasta que la prueba cumpla el RPO/RTO.
+
+El blueprint mantiene `DB_AUTO_PROVISION=false` y `DB_AUTO_SEED=false` en ambos servicios. El cambio de schema/índices se realiza en una ventana controlada: backup, ejecución en Sandbox, verificación, aprobación y luego ejecución confirmada en Producción. El health check no verifica la topología real ni la retención del backup.
 
 ---
 

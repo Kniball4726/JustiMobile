@@ -4,12 +4,12 @@
 
 JustiMobile es un monorepo SaaS multi-tenant para POS, CRM, tesorería, inventario, facturación AFIP/ARCA y cobros Mercado Pago. El producto está compuesto por una API NestJS, una PWA React y un agente Python experimental.
 
-La evaluación se mantiene sobre el estado verificable del repositorio al 2026-12-12.
+La evaluación se mantiene sobre el estado verificable del repositorio al 2026-12-13.
 
 ## Estado actual verificable
 
-- Backend: 13 suites, 148 tests aprobados tras la feature 006.
-- Mobile: 10 tests aprobados; typecheck y build con Vite 8.4.2 aprobados.
+- Backend: 16 suites y 165 tests aprobados; typecheck/build aprobados al validar la feature 014 local.
+- Mobile: 12 tests, typecheck y build aprobados al validar la feature 013.
 - Backend y mobile tienen typecheck/build ejecutables.
 - CI: typecheck, tests, build y audit de dependencias de producción para backend/mobile.
 - Feature 005: CI/CD manual de Render, seed deshabilitado en producción y migración mobile aplicada.
@@ -20,6 +20,8 @@ La evaluación se mantiene sobre el estado verificable del repositorio al 2026-1
 - Feature 010: backend migrado a NestJS 11, Fastify 5, Mongoose 9 y Zod 4; audit de producción pasa el gate high.
 - Feature 011: CI independiente por app backend/mobile (workflows en cada app).
 - Feature 012: selector MASTER con acciones de crear/actualizar, vista global y configuración de marca aislada por empresa; sincronización de branding y acción «Configurar». Evidencia en specs/features/012-master-company-picker/execution.md.
+- Feature 013: health informa `DATA_ENVIRONMENT` sin secretos y la PWA muestra una insignia de solo lectura solo a MASTER; tests, typecheck y build de backend/mobile aprobados. Configuración de servicios Render/secretos Atlas aún pendiente. Evidencia en specs/features/013-data-environment-indicator/execution.md.
+- Feature 014: separación de servicios Render declarada en `render.yaml`; guardas de aprovisionamiento y filtros/fail-closed tenant reforzados en backend, con tests/typecheck/build locales aprobados. Inventario, validación de Atlas/backups/restauración y configuración remota siguen pendientes; no se considera cerrada. Evidencia en specs/features/014-tenant-production-safety/execution.md.
 - Las features detalladas permanecen en `specs/features/<id>-<slug>/`; MEMORY.md es el resumen vigente y no reemplaza execution.md.
 - La regla operativa completa permanece en [AGENTS.md](./AGENTS.md).
 
@@ -74,7 +76,7 @@ JustiMobile/
 - AFIP/ARCA: WSAA, WSFEv1, CAE, QR fiscal y notas de crédito.
 - Mercado Pago: credenciales por tenant, checkout POS y webhook firmado.
 - MongoDB Atlas: persistencia, transacciones e índices.
-- Render: despliegue del backend y PWA desde un único servicio web.
+- Render: el blueprint declara servicios independientes Sandbox/Producción que cada uno construye backend y PWA; su sincronización y secretos remotos siguen pendientes.
 
 ## Invariantes de dominio
 
@@ -187,6 +189,10 @@ JustiMobile/
    - Los cambios de dependencias requieren revisión de licencia, seguridad y compatibilidad.
 9. **Observabilidad**
    - Hay request IDs y logs estructurados, pero falta una política unificada de métricas, alertas y trazabilidad externa.
+10. **Cierre operativo de feature 014**
+   - No se verificó en Render/Atlas que los servicios apunten a clústeres separados ni que el plan Atlas cumpla retención de 7 días, RPO ≤1 h y RTO ≤4 h; falta restauración de prueba aislada.
+   - Persisten documentos legacy sin `companyId` y la unicidad/identificación global de usuarios por email requiere una decisión de migración antes de alterar índices.
+   - La revisión estática no certifica por sí sola todas las rutas diferidas ni el comportamiento ante datos MongoDB reales; queda por completar inventario y validar una restauración.
 
 ## Decisiones ya tomadas
 

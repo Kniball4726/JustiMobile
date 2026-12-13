@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: justimobile-pos-api
+    name: justimobile-pos-api-sandbox
     runtime: node
     plan: free
     buildCommand: npm --prefix apps/mobile install && npm run build:mobile && npm --prefix apps/backend install --include=dev && npm run build:backend
@@ -9,8 +9,10 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: DATA_ENVIRONMENT
+        value: sandbox
       - key: DB_AUTO_PROVISION
-        value: "true"
+        value: "false"
       - key: DB_AUTO_SEED
         value: "false"
       - key: MONGODB_URI
@@ -29,7 +31,47 @@ services:
         value: 8h
       - key: JWT_REFRESH_EXPIRES_IN
         value: 30d
-      # Contraseñas de usuarios semilla: cargarlas en el dashboard de Render (no en este archivo)
+      - key: SEED_MASTER_PASSWORD
+        sync: false
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: SEED_CRM_PASSWORD
+        sync: false
+      - key: SEED_CASHIER_PASSWORD
+        sync: false
+
+  - type: web
+    name: justimobile-pos-api-production
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix apps/mobile install && npm run build:mobile && npm --prefix apps/backend install --include=dev && npm run build:backend
+    startCommand: npm run start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_ENVIRONMENT
+        value: production
+      - key: DB_AUTO_PROVISION
+        value: "false"
+      - key: DB_AUTO_SEED
+        value: "false"
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: SECRETS_ENCRYPTION_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ENABLE_SWAGGER
+        value: "false"
+      - key: JWT_ACCESS_EXPIRES_IN
+        value: 8h
+      - key: JWT_REFRESH_EXPIRES_IN
+        value: 30d
       - key: SEED_MASTER_PASSWORD
         sync: false
       - key: SEED_ADMIN_PASSWORD
