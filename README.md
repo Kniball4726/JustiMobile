@@ -53,6 +53,8 @@ El proyecto implementa el patrón de diseño **Fachada (Facade)**, el **Principi
 Cada módulo se organiza en vistas orquestadoras ligeras (< 250 líneas) y subcomponentes especializados:
 - `master/`:
   - `MasterControlView.tsx`: Vista orquestadora dividida en pestañas temáticas (`CompaniesTab`, `IntegrationsTab`, `SecurityTab`, `AuditTab`).
+  - `MasterCompanyPickerView.tsx`: Pantalla inicial MASTER para listar, actualizar y crear empresas; permite seleccionar una empresa.
+  - `MasterCompanySettingsView.tsx`: Pantalla dedicada a configurar la identidad visual de la empresa seleccionada.
   - `components/CompaniesTab.tsx`: Gestión multi-empresa, cambio de branding, razón social y logotipos.
   - `components/IntegrationsTab.tsx`: Configuración contextual por empresa de Mercado Pago y AFIP / ARCA.
   - `components/SecurityTab.tsx`: Control de contingencia (Kill-Switch) y gestión de API Keys con scopes.

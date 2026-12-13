@@ -9,7 +9,7 @@ La evaluación se mantiene sobre el estado verificable del repositorio al 2026-1
 ## Estado actual verificable
 
 - Backend: 13 suites, 148 tests aprobados tras la feature 006.
-- Mobile: 7 tests aprobados; typecheck y build con Vite 8.4.2 aprobados.
+- Mobile: 10 tests aprobados; typecheck y build con Vite 8.4.2 aprobados.
 - Backend y mobile tienen typecheck/build ejecutables.
 - CI: typecheck, tests, build y audit de dependencias de producción para backend/mobile.
 - Feature 005: CI/CD manual de Render, seed deshabilitado en producción y migración mobile aplicada.
@@ -18,6 +18,8 @@ La evaluación se mantiene sobre el estado verificable del repositorio al 2026-1
 - Feature 008: controles nativos revisados para foco visible, estado disabled, área táctil y nombres ARIA; no se instaló Syncfusion.
 - Feature 009: checkout CI inicializa los submódulos backend/mobile mediante `.gitmodules`.
 - Feature 010: backend migrado a NestJS 11, Fastify 5, Mongoose 9 y Zod 4; audit de producción pasa el gate high.
+- Feature 011: CI independiente por app backend/mobile (workflows en cada app).
+- Feature 012: selector MASTER con acciones de crear/actualizar, vista global y configuración de marca aislada por empresa; sincronización de branding y acción «Configurar». Evidencia en specs/features/012-master-company-picker/execution.md.
 - Las features detalladas permanecen en `specs/features/<id>-<slug>/`; MEMORY.md es el resumen vigente y no reemplaza execution.md.
 - La regla operativa completa permanece en [AGENTS.md](./AGENTS.md).
 
@@ -32,7 +34,7 @@ JustiMobile/
 ├── apps/agent/     # agente Python experimental
 ├── docs/           # manuales y análisis
 ├── .github/        # CI
-├── package.json    # scripts y workspaces
+├── package.json    # scripts (apps independientes)
 ├── AGENTS.md       # reglas operativas SDD
 ├── MEMORY.md       # memoria técnica del proyecto
 └── specs/
