@@ -3,9 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "description": "JustiMobile — SaaS Multi-Tenant POS & CRM Monorepo",
-  "workspaces": [
-    "apps/*"
-  ],
   "scripts": {
     "dev:backend": "npm --prefix apps/backend run start:dev",
     "dev:mobile": "npm --prefix apps/mobile run dev",
